@@ -1,4 +1,4 @@
-@props(['vm', 'bulkFormId'])
+@props(['vm', 'bulkFormId', 'selectTotal' => null])
 
 @php
     $bulkFields    = $vm->bulkFields ?? [];
@@ -10,7 +10,7 @@
 
     <div class="v:flex v:items-center v:bg-floating v:rounded-full v:shadow-xl v:border v:border-gray-200 v:dark:border-gray-700 v:px-5 v:py-2.5 v:whitespace-nowrap">
         <span class="v:text-sm v:font-semibold v:text-gray-800 v:dark:text-gray-100 v:pr-4">
-            <span data-v-selected-count></span> {{ mb_strtolower(__('verdant::table.selected')) }}
+            <span data-v-selected-count data-v-total="{{ $selectTotal === null ? __('verdant::table.all') : number_format($selectTotal) }}"></span> {{ mb_strtolower(__('verdant::table.selected')) }}
         </span>
 
         <div class="v:w-px v:self-stretch v:bg-gray-200 v:dark:bg-gray-600"></div>
@@ -53,7 +53,7 @@
                                         type="checkbox"
                                         name="{{ $key }}[]"
                                         value="_none"
-                                        class="v:rounded v:border-gray-300 v:text-primary-600 v:focus:ring-primary-500 v:bg-white"
+                                        class="v:rounded v:border-gray-300 v:text-primary-600 v:focus:ring-primary-500 v:bg-white v:checked:bg-current v:indeterminate:bg-current v:checked:border-transparent v:indeterminate:border-transparent"
                                     >
                                     {{ $noneOpt['label'] }}
                                 </label>
@@ -65,7 +65,7 @@
                                         type="checkbox"
                                         name="{{ $key }}[]"
                                         value="{{ $opt['value'] }}"
-                                        class="v:rounded v:border-gray-300 v:text-primary-600 v:focus:ring-primary-500 v:bg-white"
+                                        class="v:rounded v:border-gray-300 v:text-primary-600 v:focus:ring-primary-500 v:bg-white v:checked:bg-current v:indeterminate:bg-current v:checked:border-transparent v:indeterminate:border-transparent"
                                     >
                                     {{ $opt['label'] }}
                                 </label>
@@ -89,7 +89,7 @@
                             type="checkbox"
                             name="{{ $key }}"
                             value="1"
-                            class="v:rounded v:border-gray-300 v:dark:border-gray-600 v:text-primary-600 v:focus:ring-primary-500 v:bg-white v:dark:bg-gray-700"
+                            class="v:rounded v:border-gray-300 v:dark:border-gray-600 v:text-primary-600 v:focus:ring-primary-500 v:bg-white v:checked:bg-current v:indeterminate:bg-current v:checked:border-transparent v:indeterminate:border-transparent v:dark:bg-gray-700"
                         >
                         {{ $label }}
                     </label>

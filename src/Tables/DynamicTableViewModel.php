@@ -258,7 +258,7 @@ final class DynamicTableViewModel
     private static function rowsContainActions(array $rows): bool
     {
         foreach ($rows as $row) {
-            if (is_array($row) && array_key_exists(self::ACTIONS_KEY, $row)) {
+            if (is_array($row) && (! empty($row[self::ACTIONS_KEY]) || isset($row['actions_render']))) {
                 return true;
             }
         }

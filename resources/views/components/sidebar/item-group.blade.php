@@ -1,4 +1,4 @@
-@props(['icon', 'label', 'count' => null])
+@props(['icon', 'label', 'count' => null, 'subGroup' => false])
 
 <div x-data="{
     open: false,
@@ -15,7 +15,12 @@
             :class="isActive
             ? 'v:text-primary-700 v:dark:text-primary-400 v:group-data-[collapsed=true]/sidebar:bg-primary-700 v:dark:group-data-[collapsed=true]/sidebar:bg-primary-500 v:group-data-[collapsed=true]/sidebar:text-white v:dark:group-data-[collapsed=true]/sidebar:text-white v:group-data-[collapsed=true]/sidebar:hover:bg-primary-800 v:dark:group-data-[collapsed=true]/sidebar:hover:bg-primary-700'
             : 'v:text-gray-600 v:dark:text-gray-300 v:hover:text-gray-900 v:dark:hover:text-gray-100'"
-            class="v:relative v:rounded v:flex v:items-center v:w-full v:py-3 v:px-4 v:hover:bg-gray-100 v:dark:hover:bg-gray-700 v:text-left v:font-medium">
+            @class([
+                'v:relative v:rounded v:flex v:items-center v:w-full v:hover:bg-gray-100 v:dark:hover:bg-gray-700 v:text-left v:font-medium',
+                'v:py-3 v:px-4' => ! $subGroup,
+                'text-sm v:py-2 v:px-3' => $subGroup
+            ])
+    >
         @php
             $iconGroupClass = str_starts_with($icon, 'brands:')
                 ? 'fa-brands fa-' . substr($icon, 7)

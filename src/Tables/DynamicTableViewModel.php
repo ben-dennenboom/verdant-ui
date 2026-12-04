@@ -68,7 +68,7 @@ final class DynamicTableViewModel
     public array $allRowKeys = [];
 
     /**
-     * grid-template-columns value derived from header width hints (fixed widths + minmax(0,1fr) for the rest).
+     * grid-template-columns value derived from header width hints (fixed widths + minmax(max-content,1fr) for the rest).
      */
     public string $gridTemplateColumns = '';
 
@@ -81,7 +81,7 @@ final class DynamicTableViewModel
 
     public const ACTIONS_KEY = 'actions';
 
-    public const DEFAULT_TRACK = 'minmax(0, 1fr)';
+    public const DEFAULT_TRACK = 'minmax(max-content, 1fr)';
 
     private function __construct() {}
 

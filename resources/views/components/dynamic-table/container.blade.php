@@ -78,9 +78,9 @@
         </div>
     @endif
 
-    <div class="v:hidden v:lg:block">
+    <div class="v:hidden v:lg:block v:overflow-x-auto">
         <div
-            class="v:grid v:min-w-full"
+            class="v:grid v:w-max v:min-w-full"
             data-v-grid="{{ $bulkPrefix }}"
             data-v-default-track="{{ \Dennenboom\VerdantUI\Tables\DynamicTableViewModel::DEFAULT_TRACK }}"
             style="grid-template-columns: {{ $bulkPrefix }}{{ $vm->visibleGridTemplateColumns() }};"

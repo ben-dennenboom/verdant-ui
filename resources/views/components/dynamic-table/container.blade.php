@@ -83,6 +83,7 @@
         </div>
     @endif
 
+
     @if($showSelectBanner)
         @php
             $bannerButton = 'v:rounded-md v:px-2 v:py-0.5 v:font-medium v:text-primary-700 v:dark:text-primary-300 v:transition-colors v:hover:bg-primary-100 v:dark:hover:bg-primary-900/40 v:focus-visible:outline-none v:focus-visible:ring-2 v:focus-visible:ring-primary-500';
@@ -104,9 +105,9 @@
         </div>
     @endif
 
-    <div class="v:hidden v:lg:block">
+    <div class="v:hidden v:lg:block v:overflow-x-auto">
         <div
-            class="v:grid v:min-w-full"
+            class="v:grid v:w-max v:min-w-full"
             data-v-grid="{{ $bulkPrefix }}"
             data-v-body="grid"
             data-v-default-track="{{ \Dennenboom\VerdantUI\Tables\DynamicTableViewModel::DEFAULT_TRACK }}"

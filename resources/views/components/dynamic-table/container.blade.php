@@ -28,6 +28,9 @@
         ->all();
     $persistColumns = $showColumnPicker && $vm->preferencesSaveUrl === null;
     $bulkPrefix = $vm->hasBulkEdit ? '3rem ' : '';
+    $infiniteAttributes = new \Illuminate\View\ComponentAttributeBag($vm->infiniteScrollAttributes());
+    $showSelectBanner = $vm->hasBulkEdit && $vm->paginator?->hasPages();
+    $selectTotal = $vm->paginator instanceof \Illuminate\Contracts\Pagination\LengthAwarePaginator ? $vm->paginator->total() : null;
 @endphp
 
 @once
@@ -42,6 +45,8 @@
     @if($showColumnPicker) data-v-columns="{{ json_encode($vm->columnPickerColumns()) }}" @endif
     @if($persistColumns) data-v-persist-columns @endif
     @if($persistColumns && $vm->columnOrderEnabled) data-v-persist-order @endif
+    @if($bulkFormId) data-v-bulk-form="{{ $bulkFormId }}" @endif
+    {{ $infiniteAttributes }}
 >
     @if($showToolbar)
         <div class="v:flex v:flex-col v:md:flex-row v:items-stretch v:md:items-center v:justify-end v:gap-3 v:px-4 v:py-3 v:border-b v:border-gray-200 v:dark:border-gray-700">
@@ -78,10 +83,33 @@
         </div>
     @endif
 
+
+    @if($showSelectBanner)
+        @php
+            $bannerButton = 'v:rounded-md v:px-2 v:py-0.5 v:font-medium v:text-primary-700 v:dark:text-primary-300 v:transition-colors v:hover:bg-primary-100 v:dark:hover:bg-primary-900/40 v:focus-visible:outline-none v:focus-visible:ring-2 v:focus-visible:ring-primary-500';
+        @endphp
+        <div
+            class="v:flex v:flex-wrap v:items-center v:justify-center v:gap-x-2 v:gap-y-1 v:border-b v:border-gray-200 v:dark:border-gray-700 v:bg-primary-50 v:dark:bg-primary-900/20 v:px-4 v:py-1.5 v:text-sm v:text-gray-700 v:dark:text-gray-200"
+            data-v-select-banner
+            @if($selectTotal !== null) data-v-total="{{ $selectTotal }}" @endif
+            data-v-text-page="{{ $vm->infiniteScroll ? __('verdant::table.all_loaded_selected') : __('verdant::table.all_on_page_selected') }}"
+            data-v-text-everything="{{ $selectTotal === null ? __('verdant::table.all_selected_unknown') : __('verdant::table.all_selected') }}"
+            data-v-text-select-everything="{{ $selectTotal === null ? __('verdant::table.select_everything_unknown') : __('verdant::table.select_everything') }}"
+            hidden
+        >
+            <span data-v-select-banner-text></span>
+            <button type="button" class="{{ $bannerButton }}" data-v-select-everything></button>
+            <button type="button" class="{{ $bannerButton }}" data-v-select-clear hidden>
+                {{ __('verdant::table.clear_selection') }}
+            </button>
+        </div>
+    @endif
+
     <div class="v:hidden v:lg:block v:overflow-x-auto">
         <div
             class="v:grid v:w-max v:min-w-full"
             data-v-grid="{{ $bulkPrefix }}"
+            data-v-body="grid"
             data-v-default-track="{{ \Dennenboom\VerdantUI\Tables\DynamicTableViewModel::DEFAULT_TRACK }}"
             style="grid-template-columns: {{ $bulkPrefix }}{{ $vm->visibleGridTemplateColumns() }};"
         >
@@ -93,7 +121,7 @@
         </div>
     </div>
 
-    <div class="v:block v:lg:hidden v:p-4">
+    <div class="v:block v:lg:hidden v:p-4" data-v-body="cards">
         @include('verdant::components.dynamic-table.body-cards', [
             'emptyText' => $emptyText,
             'bulkFormId' => $bulkFormId,
@@ -109,7 +137,7 @@
     @include('verdant::components.dynamic-table.bulk-bar', ['vm' => $vm, 'bulkFormId' => $bulkFormId])
 @endif
 
-@if($showColumnPicker || $vm->hasBulkEdit || $vm->rowOpenTrigger() || ($showSearch && $vm->searchApiUrl))
+@if($showColumnPicker || $vm->hasBulkEdit || $vm->rowOpenTrigger() || ($showSearch && $vm->searchApiUrl) || $vm->infiniteScroll)
     @once
         <script src="{{ asset('vendor/verdant/js/dynamic-table.js') }}" type="module"></script>
     @endonce

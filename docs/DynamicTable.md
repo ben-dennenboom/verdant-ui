@@ -652,6 +652,36 @@ Route::post('/users/bulk-update', function (Request $request) {
 })->name('users.bulk-update');
 ```
 
+### Selecting every row
+
+When every row on the page is selected, a banner above the table offers to select all rows of the table, across every page (like Gmail): "All 15 rows on this page are selected. Select all 3061 rows". The bulk bar then shows the total, and with infinite scroll, rows loaded later arrive already checked. Unchecking a row or "Clear selection" leaves that mode.
+
+In that mode the form sends no ids. It posts `_all=1`, with the table's current search, filters and sort in the query string of the bulk URL, so the controller runs the same query as the table:
+
+```php
+public function bulkUpdate(Request $request)
+{
+    $query = User::query();
+
+    if ($request->boolean('_all')) {
+        DynamicTableQueryApplier::apply(
+            $query,
+            DynamicTableQuery::fromRequest($filters, $allowedSortKeys),
+            columns: $columns,
+            filters: $filters,
+        );
+    } else {
+        $query->whereIn('id', $request->input('_ids', []));
+    }
+
+    $query->update(['status' => $request->input('status')]);
+
+    return back();
+}
+```
+
+The banner needs a paginated table; with `paginate()` it shows the total, with `simplePaginate()` it reads "Select all rows".
+
 ### Using bulk edit with BaseTable
 
 Override `bulkFields()` and `bulkActionUrl()` in your table class. `make()` applies them automatically.
@@ -833,6 +863,33 @@ Put your own buttons (export, import…) next to the filter button with the `too
 
 All table texts go through `__('verdant::table.*')` (English, French and Dutch included, publishable via `lang/vendor/verdant`). Length-aware paginators show page numbers with ellipses and a “from–to of total” summary.
 
+## Infinite scroll
+
+Replace the pagination links with infinite scrolling by calling `withInfiniteScroll()` on a paginated table. The controller does not change: each next page is the same URL with `?page=N`, rendered by the server.
+
+```php
+$users = $query->orderBy('id')->paginate(100)->withQueryString();
+
+$table = UsersTable::make($users)
+    ->withInfiniteScroll();
+```
+
+| Argument           | Default | Description                                                                                        |
+| ------------------ | ------- | -------------------------------------------------------------------------------------------------- |
+| `threshold`        | `30`    | The next page loads when the row this many rows before the end of the loaded rows comes into view. |
+| `maxRenderedPages` | `3`     | Pages kept in the DOM. Pages scrolled far away are swapped for spacers of the same height.         |
+| `restoreContext`   | `50`    | Rows loaded around the last row seen when the user comes back to the table.                        |
+
+With 100 rows per page and the defaults, the next 100 rows load once row 70 is in view, and at most 300 rows are in the DOM however far the user scrolls.
+
+- **Coming back:** the row at the top of the view is saved in the browser history and `?page=` in the URL follows the scroll. After opening a row and pressing Back (or reloading), that row is back at the same place, with at least `restoreContext` rows loaded above and below it.
+- **Scrolling back up:** removed pages come back from memory without a new request. A link opened at `?page=20` starts at page 20 with a "Load previous rows" button above it.
+- **Bulk edit:** the selection survives pages being removed and is still submitted. The header checkbox selects every loaded row, and the banner can then select every row of the table (see [Selecting every row](#selecting-every-row)).
+- **Top and end:** two arrow buttons in the footer, on the right, jump to the first row and to the last row (handy when the sort puts the rows you need at the end). They show only when there is somewhere to go; going to the end needs the total, so it is not offered with `simplePaginate()`.
+- **Footer:** a sticky footer shows the rows in view ("1–16 of 3061") and the loading state, with a retry button when a page fails to load.
+- **Sorting:** sort on a unique column last (for example `orderBy('id')`), otherwise rows with the same value can move between pages and show up twice or not at all.
+- `simplePaginate()` works too; the footer then shows no total. Without JavaScript, the table shows previous/next links.
+
 ## Form helpers
 
 - `<x-v-form.input>` accepts `hint` (help text under the field) and `revealable` (show/hide button, for passwords).
@@ -842,7 +899,7 @@ All table texts go through `__('verdant::table.*')` (English, French and Dutch i
 
 ## Server rendering
 
-The table is fully server-rendered. The only JavaScript is `dynamic-table.js`, loaded when the table has column visibility, bulk edit, row actions, a row open URL or API search. Hover checkboxes, the floating bulk bar, the selected-row highlight and the selected count are pure CSS (`resources/css/components/dynamic-table.css` and `:has()` utilities). The JS powers the columns dropdown and reorder dialog, search autocomplete, the bulk multi-select fields, the bulk select-all and Shift+click, and opening rows on click or double-click:
+The table is fully server-rendered. The only JavaScript is `dynamic-table.js`, loaded when the table has column visibility, bulk edit, row actions, a row open URL, API search or infinite scroll. Hover checkboxes, the selected-row highlight and the selected count are pure CSS (`resources/css/components/dynamic-table.css` and `:has()` utilities); the bulk script marks the table with `data-v-has-selection` to show the floating bulk bar, instead of a `:has()` on the whole table, which made every change inside a large table restyle all of it. The JS powers the columns dropdown and reorder dialog, search autocomplete, the bulk multi-select fields, the bulk select-all and Shift+click, and opening rows on click or double-click:
 
 - Sorting, search, filters and pagination are links and GET forms.
 - The filter panel is an `x-v-modal` dialog. It starts hidden and needs Alpine to open; submitting is a normal GET.

@@ -3,6 +3,7 @@
 namespace Dennenboom\VerdantUI\Tables;
 
 use Dennenboom\VerdantUI\Contracts\DynamicTableDataProvider;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\AbstractPaginator;
 use Illuminate\Support\Arr;
 
@@ -63,6 +64,9 @@ final class DynamicTableViewModel
 
     /** @var array<string>|null */
     public ?array $storedVisibleColumns = null;
+
+    /** @var array{threshold: int, max_rendered_pages: int, restore_context: int}|null */
+    public ?array $infiniteScroll = null;
 
     /** @var array<int, string> Primary keys of all visible rows, for select-all. */
     public array $allRowKeys = [];
@@ -158,6 +162,10 @@ final class DynamicTableViewModel
             $vm->preferencesSaveUrl = $data->preferencesSaveUrl();
             $vm->defaultColumnOrder = $data->defaultColumnOrder();
             $vm->storedVisibleColumns = $data->storedVisibleColumns();
+
+            if ($data instanceof DynamicTableData) {
+                $vm->infiniteScroll = $data->infiniteScroll();
+            }
         }
 
         if (is_array($data)) {
@@ -545,6 +553,33 @@ final class DynamicTableViewModel
         $widths = array_map(fn ($i) => $this->columnGridWidths[$i] ?? null, $this->visibleColumnIndexes());
 
         return self::buildGridTemplateColumnsFromWidths($widths) ?: self::DEFAULT_TRACK;
+    }
+
+    /**
+     * @return array<string, string|int|null>
+     */
+    public function infiniteScrollAttributes(): array
+    {
+        $paginator = $this->paginator;
+
+        if (! $this->infiniteScroll || ! $paginator) {
+            return [];
+        }
+
+        $isLengthAware = $paginator instanceof LengthAwarePaginator;
+
+        return [
+            'data-v-infinite' => '',
+            'data-v-infinite-url' => $paginator->url(1),
+            'data-v-infinite-page-name' => $paginator->getPageName(),
+            'data-v-infinite-page' => $paginator->currentPage(),
+            'data-v-infinite-per-page' => $paginator->perPage(),
+            'data-v-infinite-has-more' => $paginator->hasMorePages() ? '1' : '0',
+            'data-v-infinite-total' => $isLengthAware ? $paginator->total() : null,
+            'data-v-infinite-threshold' => $this->infiniteScroll['threshold'],
+            'data-v-infinite-max-pages' => $this->infiniteScroll['max_rendered_pages'],
+            'data-v-infinite-restore' => $this->infiniteScroll['restore_context'],
+        ];
     }
 
     public function rowOpenTrigger(): ?string

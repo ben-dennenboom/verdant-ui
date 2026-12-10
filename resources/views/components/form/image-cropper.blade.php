@@ -81,6 +81,8 @@
               icon="crop">
         {{ __('verdant::form.image_cropper.recrop') }}
       </x-v-button.light>
+
+      {{ $actions ?? '' }}
     </div>
   </div>
 

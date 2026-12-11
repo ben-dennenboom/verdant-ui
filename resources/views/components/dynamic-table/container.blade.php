@@ -105,9 +105,9 @@
         </div>
     @endif
 
-    <div class="v:hidden v:lg:block v:overflow-x-auto">
+    <div class="v:hidden v:lg:block v:overflow-x-auto v:rounded-b">
         <div
-            class="v:grid v:w-max v:min-w-full"
+            class="v:grid v:min-w-full"
             data-v-grid="{{ $bulkPrefix }}"
             data-v-body="grid"
             data-v-default-track="{{ \Dennenboom\VerdantUI\Tables\DynamicTableViewModel::DEFAULT_TRACK }}"

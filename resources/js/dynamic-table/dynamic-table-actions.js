@@ -1,4 +1,4 @@
-const menus = '[data-v-action-menu][open], [data-v-multi][open]';
+const menus = '[data-v-multi][open]';
 
 document.addEventListener('click', (e) => {
     document.querySelectorAll(menus).forEach((menu) => {

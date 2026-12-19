@@ -38,6 +38,24 @@ $columns = [
 | `->tooltip(string)`                        | Header tooltip (title attribute)                                                                                                                  |
 | `->class(string)`                          | Optional CSS class for the header cell                                                                                                            |
 
+### Built-in renders
+
+Calling `->render()` without a callback returns a `ColumnRenderer` with ready-made renders. Each one returns the `Column`, so you can keep chaining:
+
+```php
+Column::make('email', 'E-mail')->sortable()->searchable()->render()->email(),
+Column::make('phone', 'Phone')->searchable()->render()->tel()->pinned(),
+```
+
+| Method                | Output                                                                         |
+| --------------------- | ------------------------------------------------------------------------------ |
+| `->render()->email()` | `<a href="mailto:…">` with the stored address as link text; `href` URL-encoded |
+| `->render()->tel()`   | `<a href="tel:…">` with the stored number as link text                         |
+
+The link takes the cell's text colour and is underlined on hover. The views live in `resources/views/components/dynamic-table/renders/`.
+
+Search, sort and export keep using the raw value: renders only change what is shown in the cell.
+
 ### Default visible columns from Column::default()
 
 When you use column visibility and pass `null` as the second argument, default visible columns are derived from columns marked with `->default()`:

@@ -95,10 +95,15 @@ final class Column
     /**
      * Set a custom render callback. Fully app-controlled UI (Htmlable / View).
      *
-     * @param  callable(mixed, mixed): Htmlable  $callback  Receives (value, model), returns Htmlable
+     * @param  (callable(mixed, mixed): Htmlable)|null  $callback  Receives (value, model), returns Htmlable
+     * @return ($callback is null ? ColumnRenderer : self)
      */
-    public function render(callable $callback): self
+    public function render(?callable $callback = null): self|ColumnRenderer
     {
+        if ($callback === null) {
+            return new ColumnRenderer($this);
+        }
+
         $this->renderCallback = \Closure::fromCallable($callback);
 
         return $this;

@@ -10,24 +10,24 @@ final class ColumnRenderer
     {
     }
 
-    public function email(): Column
+    public function email(string $placeholder = ''): Column
     {
-        return $this->link(fn (string $value) => 'mailto:'.str_replace('%40', '@', rawurlencode($value)));
+        return $this->link(fn (string $value) => 'mailto:'.str_replace('%40', '@', rawurlencode($value)), $placeholder);
     }
 
-    public function tel(): Column
+    public function tel(string $placeholder = ''): Column
     {
-        return $this->link(fn (string $value) => 'tel:'.$value);
+        return $this->link(fn (string $value) => 'tel:'.$value, $placeholder);
     }
 
-    private function link(\Closure $href): Column
+    private function link(\Closure $toHref, string $placeholder): Column
     {
-        return $this->column->render(function ($value) use ($href) {
+        return $this->column->render(function ($value) use ($toHref, $placeholder) {
             $value = is_scalar($value) ? trim((string) $value) : '';
 
             return View::make('verdant::components.dynamic-table.renders.contact-link', [
-                'value' => $value,
-                'href' => $value !== '' ? $href($value) : null,
+                'value' => $value !== '' ? $value : $placeholder,
+                'href' => $value !== '' ? $toHref($value) : null,
             ]);
         });
     }

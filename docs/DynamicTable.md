@@ -44,13 +44,15 @@ Calling `->render()` without a callback returns a `ColumnRenderer` with ready-ma
 
 ```php
 Column::make('email', 'E-mail')->sortable()->searchable()->render()->email(),
-Column::make('phone', 'Phone')->searchable()->render()->tel()->pinned(),
+Column::make('phone', 'Phone')->searchable()->render()->tel('—')->pinned(),
 ```
 
-| Method                | Output                                                                         |
-| --------------------- | ------------------------------------------------------------------------------ |
-| `->render()->email()` | `<a href="mailto:…">` with the stored address as link text; `href` URL-encoded |
-| `->render()->tel()`   | `<a href="tel:…">` with the stored number as link text                         |
+| Method                                         | Output                                                                         |
+| ---------------------------------------------- | ------------------------------------------------------------------------------ |
+| `->render()->email(string $placeholder = '')`  | `<a href="mailto:…">` with the stored address as link text; `href` URL-encoded |
+| `->render()->tel(string $placeholder = '')`    | `<a href="tel:…">` with the stored number as link text                         |
+
+An empty value shows `$placeholder` as plain text (nothing by default).
 
 The link takes the cell's text colour and is underlined on hover. The views live in `resources/views/components/dynamic-table/renders/`.
 

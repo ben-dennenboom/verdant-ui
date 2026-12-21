@@ -5,6 +5,7 @@
     'class' => '',
     'emptyText' => null,
     'columnVisibilityKey' => null,
+    'filterActionsPosition' => null,
 ])
 
 @php
@@ -17,6 +18,8 @@
     $vm->columnVisibilityKey = $columnVisibilityKey ?? $vm->columnVisibilityKey;
     $showSearch = !empty($vm->searchableColumns);
     $showFilter = !empty($vm->filterColumns);
+    $filterActionsPosition = $filterActionsPosition ?? config('verdant.ui.filter_actions_position', 'bottom');
+    $filterActionsPosition = in_array($filterActionsPosition, ['top', 'bottom'], true) ? $filterActionsPosition : 'bottom';
     $hasToolbarActions = isset($toolbar) && trim((string) $toolbar) !== '';
     $showColumnPicker = !is_null($vm->columnVisibilityKey);
     $showToolbar = $showSearch || $showFilter || $hasToolbarActions || $showColumnPicker;
@@ -70,6 +73,7 @@
                         @include('verdant::components.dynamic-table.management.filter-modal', [
                             'vm' => $vm,
                             'modalId' => 'v:dynamic-table-filter-' . ($vm->columnVisibilityKey ?? 'default'),
+                            'actionsPosition' => $filterActionsPosition,
                         ])
                     @endif
                     @if($showColumnPicker)

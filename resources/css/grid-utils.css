@@ -85,13 +85,13 @@
  * High-priority hover styles to ensure the 'Manage Columns' reset button
  * maintains visibility against complex grid row background rules.
  */
-button.v\:text-primary-600:hover {
+[class~='v:column-manager-dropdown'] button.v\:text-primary-600:hover {
     background-color: #2563eb !important;
     color: #ffffff !important;
     border-color: #2563eb !important;
 }
 
 /* Ensures FontAwesome or other icons inside the button also turn white on hover */
-button.v\:text-primary-600:hover i {
+[class~='v:column-manager-dropdown'] button.v\:text-primary-600:hover i {
     color: #ffffff !important;
 }

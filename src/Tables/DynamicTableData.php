@@ -74,6 +74,9 @@ class DynamicTableData implements DynamicTableDataProvider
 
     protected ?array $storedVisibleColumns = null;
 
+    /** @var array{threshold: int, max_rendered_pages: int, restore_context: int}|null */
+    protected ?array $infiniteScroll = null;
+
     /**
      * Non-paginator source list from {@see fromCollection()} (same instance passed to {@see Collection::map()}).
      * {@see withRowOpenUrl()} calls {@see Collection::values()} only when needed. Paginated tables use {@see $paginator} instead.
@@ -502,6 +505,34 @@ class DynamicTableData implements DynamicTableDataProvider
         unset($row);
 
         return $this;
+    }
+
+    /**
+     * Replace the pagination links with infinite scrolling: the next page loads once the row
+     * `$threshold` rows before the end of the loaded rows comes into view. Only
+     * `$maxRenderedPages` pages stay in the DOM; pages scrolled far away are swapped for
+     * spacers of the same height and come back when scrolled to. When the user comes back
+     * to the table, `$restoreContext` rows are loaded around the last row they looked at.
+     *
+     * Requires a paginator (`paginate()` or `simplePaginate()`).
+     */
+    public function withInfiniteScroll(int $threshold = 30, int $maxRenderedPages = 3, int $restoreContext = 50): self
+    {
+        $this->infiniteScroll = [
+            'threshold' => max(1, $threshold),
+            'max_rendered_pages' => max(2, $maxRenderedPages),
+            'restore_context' => max(0, $restoreContext),
+        ];
+
+        return $this;
+    }
+
+    /**
+     * @return array{threshold: int, max_rendered_pages: int, restore_context: int}|null
+     */
+    public function infiniteScroll(): ?array
+    {
+        return $this->paginator ? $this->infiniteScroll : null;
     }
 
     /**

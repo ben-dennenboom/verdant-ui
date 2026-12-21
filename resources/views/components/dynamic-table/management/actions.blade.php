@@ -71,12 +71,13 @@
         @endforeach
 
         @if(count($actions) > 0)
-            <details data-v-action-menu class="{{ $menuClass }}">
-                <summary class="v:list-none v:py-1 v:text-sm v:text-gray-700 v:hover:bg-gray-50 v:cursor-pointer">
+            @php $menuId = 'v-action-menu-' . uniqid(); @endphp
+            <div class="{{ $menuClass }}">
+                <button type="button" popovertarget="{{ $menuId }}" style="anchor-name: --{{ $menuId }};" class="v:py-1 v:text-sm v:text-gray-700 v:hover:bg-gray-50 v:cursor-pointer">
                     <i class="fa-solid fa-ellipsis-vertical"></i>
-                </summary>
+                </button>
 
-                <div class="v:absolute v:right-0 v:top-full v:mt-1 v:bg-floating v:rounded-lg v:border v:border-gray-200 v:dark:border-gray-600 v:z-50 v:shadow-lg v:min-w-[180px] v:py-1 v:text-left">
+                <div popover id="{{ $menuId }}" style="position-anchor: --{{ $menuId }}; top: anchor(bottom); right: anchor(right);" class="v:inset-auto v:m-0 v:mt-1 v:bg-floating v:rounded-lg v:border v:border-gray-200 v:dark:border-gray-600 v:shadow-lg v:min-w-[180px] v:px-0 v:py-1 v:text-left">
                     @foreach($actions as $i => $action)
                         @php
                             $disabled = !empty($action['disabled']);
@@ -118,7 +119,7 @@
                         </div>
                     @endforeach
                 </div>
-            </details>
+            </div>
         @endif
     </div>
 </div>

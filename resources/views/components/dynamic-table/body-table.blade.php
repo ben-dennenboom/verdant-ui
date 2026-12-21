@@ -1,8 +1,12 @@
 @php
     $columnIndexes = $vm->orderedColumnIndexes();
     $openOn = $vm->rowOpenTrigger();
+    $infiniteBlock = $vm->infiniteScroll && $vm->rows !== [];
 @endphp
 
+@if($infiniteBlock)
+    <div class="v:grid v:grid-cols-subgrid v:col-span-full" data-v-block="{{ $vm->paginator->currentPage() }}">
+@endif
 @forelse ($vm->rows as $row)
     @php
         $rowBgClass = match($row->rowStyle?->variant ?? '') {
@@ -43,7 +47,7 @@
                         value="{{ $row->rowKey }}"
                         form="{{ $bulkFormId }}"
                         data-v-row-checkbox
-                        class="v:rounded v:border-gray-300 v:dark:border-gray-600 v:text-primary-600 v:focus:ring-primary-500 v:bg-white v:dark:bg-gray-700 v:cursor-pointer"
+                        class="v:rounded v:border-gray-300 v:dark:border-gray-600 v:text-primary-600 v:focus:ring-primary-500 v:bg-white v:checked:bg-current v:indeterminate:bg-current v:checked:border-transparent v:indeterminate:border-transparent v:dark:bg-gray-700 v:cursor-pointer"
                     >
                 @endif
             </div>
@@ -84,3 +88,6 @@
         {{ $emptyText }}
     </div>
 @endforelse
+@if($infiniteBlock)
+    </div>
+@endif

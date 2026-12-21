@@ -2,8 +2,12 @@
     $columnIndexes = $vm->orderedColumnIndexes();
     $openOn = $vm->rowOpenTrigger();
     $titleIndexes = array_values(array_intersect($columnIndexes, [0, 1]));
+    $infiniteBlock = $vm->infiniteScroll && $vm->rows !== [];
 @endphp
 
+@if($infiniteBlock)
+    <div data-v-block="{{ $vm->paginator->currentPage() }}">
+@endif
 @forelse ($vm->rows as $row)
     @php
         $rowBgClass = match($row->rowStyle?->variant ?? '') {
@@ -44,7 +48,7 @@
                         value="{{ $row->rowKey }}"
                         form="{{ $bulkFormId }}"
                         data-v-row-checkbox
-                        class="v:peer v:rounded v:border-gray-300 v:dark:border-gray-600 v:text-primary-600 v:focus:ring-primary-500 v:bg-white v:dark:bg-gray-700"
+                        class="v:peer v:rounded v:border-gray-300 v:dark:border-gray-600 v:text-primary-600 v:focus:ring-primary-500 v:bg-white v:checked:bg-current v:indeterminate:bg-current v:checked:border-transparent v:indeterminate:border-transparent v:dark:bg-gray-700"
                     >
                     <span class="v:hidden v:peer-checked:inline v:text-xs v:text-gray-500 v:dark:text-gray-400">{{ __('verdant::table.selected') }}</span>
                 </label>
@@ -102,3 +106,6 @@
         {{ $emptyText ?? 'No data available.' }}
     </div>
 @endforelse
+@if($infiniteBlock)
+    </div>
+@endif

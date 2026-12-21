@@ -1,4 +1,6 @@
-@if(! config('verdant.ui.numbered_pagination'))
+@if($vm->infiniteScroll)
+    @include('verdant::components.dynamic-table.pagination-infinite')
+@elseif(! config('verdant.ui.numbered_pagination'))
     @include('verdant::components.dynamic-table.pagination-classic')
 @else
 @if ($vm->paginator && $vm->paginator->hasPages())

@@ -11,9 +11,9 @@
             <input
                 type="checkbox"
                 data-v-select-all="{{ $bulkFormId }}"
-                title="{{ __('verdant::table.select_all_on_page') }}"
-                aria-label="{{ __('verdant::table.select_all_on_page') }}"
-                class="v:rounded v:border-gray-300 v:dark:border-gray-600 v:text-primary-600 v:focus:ring-primary-500 v:bg-white v:dark:bg-gray-700 v:cursor-pointer"
+                title="{{ $vm->infiniteScroll ? __('verdant::table.select_all_loaded') : __('verdant::table.select_all_on_page') }}"
+                aria-label="{{ $vm->infiniteScroll ? __('verdant::table.select_all_loaded') : __('verdant::table.select_all_on_page') }}"
+                class="v:rounded v:border-gray-300 v:dark:border-gray-600 v:text-primary-600 v:focus:ring-primary-500 v:bg-white v:checked:bg-current v:indeterminate:bg-current v:checked:border-transparent v:indeterminate:border-transparent v:dark:bg-gray-700 v:cursor-pointer"
             >
         </div>
     @endif

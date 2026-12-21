@@ -12,16 +12,16 @@
         "@fortawesome/fontawesome-free": "^7.3.1",
         "@tailwindcss/forms": "^0.5.11",
         "@tailwindcss/vite": "^4.3.5",
-        "alpinejs": "^3.17.5",
+        "alpinejs": "^3.17.6",
         "cropperjs": "^1.7.0",
         "laravel-vite-plugin": "^3.2.1",
         "npm-check-updates": "^23.1.1",
         "tailwindcss": "^4.3.5",
-        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001",
-        "vite-plus": "1.8.0"
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000",
+        "vite-plus": "1.10.0"
     },
     "overrides": {
-        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.4.2000"
     },
     "devEngines": {
         "packageManager": {

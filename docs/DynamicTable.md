@@ -296,14 +296,15 @@ $table = DynamicTableData::fromCollection($users, $columns, $actions, auth()->us
 
 ### 10. Blade component props
 
-| Prop                  | Description                                                                                                                                                                               |
-| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `data`                | `DynamicTableDataProvider` instance or array with `headers`, `rows`, and optionally `filters`, `column_visibility_key`, `default_visible_columns`, `searchable_columns`, `search_api_url` |
-| `headers`             | Fallback array of headers when `data` is not provided                                                                                                                                     |
-| `rows`                | Fallback array of rows when `data` is not provided                                                                                                                                        |
-| `class`               | Optional CSS class on the container                                                                                                                                                       |
-| `emptyText`           | Text shown when there are no rows (default: "No data available.")                                                                                                                         |
-| `columnVisibilityKey` | Override the storage key for column visibility (when using array `data`)                                                                                                                  |
+| Prop                    | Description                                                                                                                                                                               |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `data`                  | `DynamicTableDataProvider` instance or array with `headers`, `rows`, and optionally `filters`, `column_visibility_key`, `default_visible_columns`, `searchable_columns`, `search_api_url` |
+| `headers`               | Fallback array of headers when `data` is not provided                                                                                                                                     |
+| `rows`                  | Fallback array of rows when `data` is not provided                                                                                                                                        |
+| `class`                 | Optional CSS class on the container                                                                                                                                                       |
+| `emptyText`             | Text shown when there are no rows (default: "No data available.")                                                                                                                         |
+| `columnVisibilityKey`   | Override the storage key for column visibility (when using array `data`)                                                                                                                  |
+| `filterActionsPosition` | Where the filter modal's Cancel / Reset / Apply buttons sit: `bottom` (default) or `top`. Falls back to `config('verdant.ui.filter_actions_position')`                                    |
 
 ---
 
@@ -345,6 +346,16 @@ $table = DynamicTableData::fromCollection($users, $columns, $actions)
 | `->multiple(bool)`                                       | For select: allow multiple values (default `true` when called)                                             |
 
 The form submits via GET to the current URL. Your controller or data provider should read the same parameter names from the request and apply them when building the table data.
+
+### Button position
+
+By default the Cancel / Reset / Apply buttons sit below the filters. With many filters, put them at the top instead. They then share a sticky header with the "Filters" title, so they stay visible while the modal scrolls:
+
+```blade
+<x-v-dynamic-table.container :data="$table" filter-actions-position="top" />
+```
+
+To change the default for every table, set `'filter_actions_position' => 'top'` under `ui` in `config/verdant.php`. The prop always wins over the config value.
 
 ### Usage example
 

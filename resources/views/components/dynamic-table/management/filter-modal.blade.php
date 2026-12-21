@@ -1,4 +1,4 @@
-@props(['vm', 'modalId'])
+@props(['vm', 'modalId', 'actionsPosition' => 'bottom'])
 
 @php
     $filterColumns = $vm->filterColumns ?? [];
@@ -19,6 +19,7 @@
         default => null,
     };
     $formId = $modalId . '-form';
+    $actionsOnTop = ($actionsPosition ?? 'bottom') === 'top';
 @endphp
 
 <div class="v:shrink-0 v:flex v:items-center v:gap-2" x-data>
@@ -65,11 +66,24 @@
                     @endif
                 @endforeach
 
-                <h3 class="v:text-lg v:font-medium v:leading-6 v:text-gray-900 v:dark:text-gray-100" id="{{ $modalId }}-title">
-                    {{ __('verdant::table.filters') }}
-                </h3>
+                @if ($actionsOnTop)
+                    <div class="v:sticky v:top-0 v:z-10 v:-mx-4 v:-mt-4 v:px-4 v:pt-4 v:sm:-mx-6 v:sm:-mt-6 v:sm:px-6 v:sm:pt-6 v:pb-4 v:bg-floating v:rounded-t v:border-b v:border-gray-200 v:dark:border-gray-700 v:flex v:flex-wrap v:items-center v:justify-between v:gap-3">
+                        <h3 class="v:text-lg v:font-medium v:leading-6 v:text-gray-900 v:dark:text-gray-100" id="{{ $modalId }}-title">
+                            {{ __('verdant::table.filters') }}
+                        </h3>
 
-                <div class="v:mt-4 v:mb-4 v:space-y-4">
+                        @include('verdant::components.dynamic-table.management.filter-modal-actions', [
+                            'clearUrl' => $clearUrl,
+                            'class' => 'v:flex v:flex-wrap v:gap-2',
+                        ])
+                    </div>
+                @else
+                    <h3 class="v:text-lg v:font-medium v:leading-6 v:text-gray-900 v:dark:text-gray-100" id="{{ $modalId }}-title">
+                        {{ __('verdant::table.filters') }}
+                    </h3>
+                @endif
+
+                <div @class(['v:mt-4 v:space-y-4', 'v:mb-4' => ! $actionsOnTop])>
                     @foreach ($filterColumns as $col)
                         @php
                             $key = $col['key'];
@@ -115,28 +129,12 @@
                     @endforeach
                 </div>
 
-                <div class="v:mt-5 v:sm:mt-4 v:flex v:justify-between">
-                    <x-v-button.light
-                        type="button"
-                        @click="$dispatch('close-modal')"
-                        class="v:border-gray-500 v:dark:border-gray-600 v:text-gray-700 v:dark:text-gray-300 v:hover:bg-gray-200 v:dark:hover:bg-gray-600 v:focus:ring-gray-500"
-                    >
-                        {{ __('verdant::table.cancel') }}
-                    </x-v-button.light>
-                    <div class="v:flex v:gap-2">
-                        @if($clearUrl)
-                            <x-v-button.danger
-                                :href="$clearUrl"
-                                outline
-                            >
-                                {{ __('verdant::table.reset') }}
-                            </x-v-button.danger>
-                        @endif
-                        <x-v-button.primary type="submit">
-                            {{ __('verdant::table.apply') }}
-                        </x-v-button.primary>
-                    </div>
-                </div>
+                @unless ($actionsOnTop)
+                    @include('verdant::components.dynamic-table.management.filter-modal-actions', [
+                        'clearUrl' => $clearUrl,
+                        'class' => 'v:mt-5 v:sm:mt-4 v:flex v:justify-between',
+                    ])
+                @endunless
             </form>
         </x-v-modal>
     </template>

@@ -130,7 +130,7 @@
         },
         isSelected(option) {
             return this.multiple
-                ? (Array.isArray(this.selected) && this.selected.includes(this.getValue(option)))
+                ? (Array.isArray(this.selected) && this.selected.some(value => String(value) === String(this.getValue(option))))
                 : this.selected !== null && this.selected !== undefined && String(this.selected) === String(this.getValue(option));
         },
         toggleOption(option) {
@@ -144,7 +144,7 @@
             if (this.multiple) {
                 if (!Array.isArray(this.selected)) this.selected = [];
                 const value = this.getValue(option);
-                const index = this.selected.indexOf(value);
+                const index = this.selected.findIndex(selected => String(selected) === String(value));
                 if (index === -1) {
                     this.selected = [...this.selected, value];
                 } else {

@@ -45,7 +45,7 @@ return [
         'checkbox_first' => false,
         'open_row_on_click' => false,
         'table_actions_icon_only' => false,
-        'filter_actions_position' => 'bottom', // 'bottom' | 'top'
+        'empty_placeholder' => '',
     ],
 
     'components' => [

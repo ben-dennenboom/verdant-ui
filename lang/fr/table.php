@@ -48,4 +48,6 @@ return [
     'showing_rows' => ':from–:to sur :total lignes',
     'back_to_top' => 'Retour en haut',
     'go_to_end' => 'Aller à la fin',
+    'scroll_to_start' => 'Défiler jusqu’à la première colonne',
+    'scroll_to_end' => 'Défiler jusqu’à la dernière colonne',
 ];

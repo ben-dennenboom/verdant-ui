@@ -2,9 +2,11 @@
 
 <div x-data="{
     hasScroll: false,
+    isAtEnd: false,
     checkScroll() {
         const tableWrapper = this.$refs.tableWrapper;
         this.hasScroll = tableWrapper.scrollWidth > tableWrapper.clientWidth;
+        this.isAtEnd = tableWrapper.scrollLeft + tableWrapper.clientWidth >= tableWrapper.scrollWidth - 5;
     }
 }"
      x-init="$nextTick(() => checkScroll()); window.addEventListener('resize', () => checkScroll())"
@@ -17,12 +19,21 @@
          x-transition:leave="v:transition v:ease-in v:duration-200"
          x-transition:leave-start="v:opacity-100"
          x-transition:leave-end="v:opacity-0"
-         class="v:px-4 v:py-2 v:bg-primary-100 v:dark:bg-primary-100 v:border-b v:border-primary-100 v:dark:border-primary-100 v:text-sm v:text-primary-700 v:dark:text-primary-700 v:text-right">
-        <i class="fas fa-long-arrow-right v:mr-2"></i>
+         :class="isAtEnd ? 'v:text-left' : 'v:text-right'"
+         class="v:px-4 v:py-2 v:bg-primary-100 v:dark:bg-primary-100 v:border-b v:border-primary-100 v:dark:border-primary-100 v:text-sm v:text-primary-700 v:dark:text-primary-700">
+        <button
+            type="button"
+            class="v:cursor-pointer"
+            :aria-label="isAtEnd ? @js(__('verdant::table.scroll_to_start')) : @js(__('verdant::table.scroll_to_end'))"
+            @click="$refs.tableWrapper.scrollTo({ left: isAtEnd ? 0 : $refs.tableWrapper.scrollWidth, behavior: 'smooth' })"
+        >
+            <i class="fas" :class="isAtEnd ? 'fa-long-arrow-left v:ml-2' : 'fa-long-arrow-right v:mr-2'"></i>
+        </button>
     </div>
 
     <div>
         <div x-ref="tableWrapper"
+             @scroll.passive="checkScroll()"
              @scroll.throttle.50ms="$el.scrollLeft > 0 ? $el.classList.add('is-scrolled') : $el.classList.remove('is-scrolled')"
              class="v:overflow-x-auto">
             <table class="v:min-w-full v:divide-y v:divide-gray-200 v:dark:divide-gray-700">

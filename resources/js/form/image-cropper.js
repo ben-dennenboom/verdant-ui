@@ -49,9 +49,9 @@ document.addEventListener('alpine:init', () => {
                 return;
             }
 
-            const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+            const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/avif'];
             if (!validTypes.includes(currentFile.type)) {
-                this.error = 'Invalid file type. Please use JPG, PNG, GIF, or WebP images.';
+                this.error = 'Invalid file type. Please use JPG, PNG, GIF, WebP, or AVIF images.';
                 return;
             }
 
@@ -121,6 +121,10 @@ document.addEventListener('alpine:init', () => {
                     } else {
                         this.openCropModal();
                     }
+                };
+                img.onerror = () => {
+                    this.error =
+                        'Failed to load image. The file may be corrupt or not supported by your browser.';
                 };
                 img.src = e.target.result;
             };

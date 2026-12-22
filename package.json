@@ -14,7 +14,7 @@
         "@tailwindcss/vite": "^4.3.5",
         "alpinejs": "^3.17.6",
         "cropperjs": "^1.7.0",
-        "laravel-vite-plugin": "^3.2.1",
+        "laravel-vite-plugin": "^3.2.2",
         "npm-check-updates": "^23.1.1",
         "tailwindcss": "^4.3.5",
         "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",

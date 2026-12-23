@@ -207,7 +207,7 @@ final class DynamicTableViewModel
         }
 
         $vm->filterValues = $vm->filterColumns !== null
-            ? self::resolveFilterValues($vm->filterColumns)
+            ? DynamicTableQuery::fromRequest($vm->filterColumns)->filters
             : null;
 
         $vm->searchTerm = (string) (is_array($data) && isset($data['search_term'])
@@ -361,29 +361,6 @@ final class DynamicTableViewModel
         }
 
         return $out;
-    }
-
-    /**
-     * @param  array<int, array<string, mixed>>  $filterColumns
-     * @return array<string, mixed>
-     */
-    private static function resolveFilterValues(array $filterColumns): array
-    {
-        $values = [];
-        foreach ($filterColumns as $col) {
-            $key = $col['key'] ?? null;
-            if ($key === null) {
-                continue;
-            }
-            $default = $col['default'] ?? null;
-            if (! empty($col['multiple'])) {
-                $values[$key] = request()->has($key) ? (array) request($key) : (is_array($default) ? $default : []);
-            } else {
-                $values[$key] = request($key, $default);
-            }
-        }
-
-        return $values;
     }
 
     /**

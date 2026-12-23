@@ -48,4 +48,6 @@ return [
     'showing_rows' => ':from–:to van :total rijen',
     'back_to_top' => 'Terug naar boven',
     'go_to_end' => 'Naar het einde',
+    'scroll_to_start' => 'Naar de eerste kolom scrollen',
+    'scroll_to_end' => 'Naar de laatste kolom scrollen',
 ];

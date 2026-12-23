@@ -48,4 +48,6 @@ return [
     'showing_rows' => ':from–:to of :total rows',
     'back_to_top' => 'Back to top',
     'go_to_end' => 'Go to the end',
+    'scroll_to_start' => 'Scroll to the first column',
+    'scroll_to_end' => 'Scroll to the last column',
 ];

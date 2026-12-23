@@ -6,6 +6,8 @@ use Dennenboom\VerdantUI\Contracts\DynamicTablePreferencesStore;
 
 final class DynamicTableQuery
 {
+    public const FILTERED_PARAM = '_filtered';
+
     /**
      * @param  array<string, mixed>  $filters
      */
@@ -101,7 +103,7 @@ final class DynamicTableQuery
      */
     private static function hasExplicitRequestState(array $filterDefinitions): bool
     {
-        if (request()->has('search') || request()->has('sort')) {
+        if (request()->hasAny(['search', 'sort', self::FILTERED_PARAM])) {
             return true;
         }
 
@@ -188,7 +190,7 @@ final class DynamicTableQuery
             $values[$key] = $value;
         }
 
-        if ($hasExplicitFilters) {
+        if ($hasExplicitFilters || request()->has(self::FILTERED_PARAM)) {
             return $values;
         }
 

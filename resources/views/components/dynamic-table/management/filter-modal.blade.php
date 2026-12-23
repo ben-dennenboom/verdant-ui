@@ -4,7 +4,7 @@
     $filterColumns = $vm->filterColumns ?? [];
     $filterValues = $vm->filterValues ?? [];
     $filterKeys = collect($filterColumns)->pluck('key')->all();
-    $currentQuery = request()->except([...$filterKeys, 'page']);
+    $currentQuery = request()->except([...$filterKeys, 'page', \Dennenboom\VerdantUI\Tables\DynamicTableQuery::FILTERED_PARAM]);
     $activeCount = collect($filterValues)->filter(function ($v) {
         if (is_array($v)) {
             return count($v) > 0;
@@ -56,6 +56,9 @@
                 action="{{ $currentPath }}"
                 class="v-form v-auto-filter"
             >
+                @if(collect($filterColumns)->whereNotNull('default')->isNotEmpty())
+                    <input type="hidden" name="{{ \Dennenboom\VerdantUI\Tables\DynamicTableQuery::FILTERED_PARAM }}" value="1" />
+                @endif
                 @foreach ($currentQuery as $name => $value)
                     @if (is_array($value))
                         @foreach ($value as $v)
@@ -89,7 +92,7 @@
                             $key = $col['key'];
                             $label = $col['label'];
                             $type = $col['type'] ?? 'text';
-                            $value = $filterValues[$key] ?? $col['default'] ?? '';
+                            $value = $filterValues[$key] ?? null;
                             $placeholder = $col['placeholder'] ?? null;
                             $options = $col['options'] ?? null;
                             $multiple = !empty($col['multiple']);

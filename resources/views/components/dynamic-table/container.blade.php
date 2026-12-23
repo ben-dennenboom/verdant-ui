@@ -109,55 +109,21 @@
         </div>
     @endif
 
-    <div
-        x-data="{
-            hasScroll: false,
-            isAtEnd: false,
-            checkScroll() {
-                const scroller = this.$refs.scroller;
-                this.hasScroll = scroller.scrollWidth > scroller.clientWidth;
-                this.isAtEnd = scroller.scrollLeft + scroller.clientWidth >= scroller.scrollWidth - 5;
-            }
-        }"
-        x-init="
-            const observer = new ResizeObserver(() => checkScroll());
-            observer.observe($refs.scroller);
-            observer.observe($refs.scroller.querySelector('[data-v-table-header]'));
-        "
-        class="v:hidden v:lg:block"
-    >
+    <x-v-table.scroll-area class="v:hidden v:lg:block">
         <div
-            x-cloak
-            x-show="hasScroll"
-            :class="isAtEnd ? 'v:text-left' : 'v:text-right'"
-            class="v:px-4 v:py-2 v:bg-primary-100 v:dark:bg-primary-100 v:border-b v:border-primary-100 v:dark:border-primary-100 v:text-sm v:text-primary-700 v:dark:text-primary-700"
+            class="v:grid v:min-w-full"
+            data-v-grid="{{ $bulkPrefix }}"
+            data-v-body="grid"
+            data-v-default-track="{{ \Dennenboom\VerdantUI\Tables\DynamicTableViewModel::DEFAULT_TRACK }}"
+            style="grid-template-columns: {{ $bulkPrefix }}{{ $vm->visibleGridTemplateColumns() }};"
         >
-            <button
-                type="button"
-                class="v:cursor-pointer"
-                :aria-label="isAtEnd ? @js(__('verdant::table.scroll_to_start')) : @js(__('verdant::table.scroll_to_end'))"
-                @click="$refs.scroller.scrollTo({ left: isAtEnd ? 0 : $refs.scroller.scrollWidth, behavior: 'smooth' })"
-            >
-                <i class="fas" :class="isAtEnd ? 'fa-long-arrow-left v:ml-2' : 'fa-long-arrow-right v:mr-2'"></i>
-            </button>
+            @include('verdant::components.dynamic-table.header')
+            @include('verdant::components.dynamic-table.body-table', [
+                'emptyText' => $emptyText,
+                'bulkFormId' => $bulkFormId,
+            ])
         </div>
-
-        <div x-ref="scroller" @scroll.passive="checkScroll()" class="v:overflow-x-auto v:rounded-b">
-            <div
-                class="v:grid v:min-w-full"
-                data-v-grid="{{ $bulkPrefix }}"
-                data-v-body="grid"
-                data-v-default-track="{{ \Dennenboom\VerdantUI\Tables\DynamicTableViewModel::DEFAULT_TRACK }}"
-                style="grid-template-columns: {{ $bulkPrefix }}{{ $vm->visibleGridTemplateColumns() }};"
-            >
-                @include('verdant::components.dynamic-table.header')
-                @include('verdant::components.dynamic-table.body-table', [
-                    'emptyText' => $emptyText,
-                    'bulkFormId' => $bulkFormId,
-                ])
-            </div>
-        </div>
-    </div>
+    </x-v-table.scroll-area>
 
     <div class="v:block v:lg:hidden v:p-4" data-v-body="cards">
         @include('verdant::components.dynamic-table.body-cards', [

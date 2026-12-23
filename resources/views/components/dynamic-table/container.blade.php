@@ -44,7 +44,7 @@
     class="v:rounded v:bg-surface v:border v:border-gray-200 v:dark:border-gray-700 {{ $class }}"
     data-v-table
     data-v-persist="{{ $persistKey }}"
-    data-v-persist-filters="{{ json_encode($persistFilters) }}"
+    @if($vm->preferencesSaveUrl === null && ! session('_flash.old')) data-v-persist-filters="{{ json_encode($persistFilters) }}" @endif
     @if($showColumnPicker) data-v-columns="{{ json_encode($vm->columnPickerColumns()) }}" @endif
     @if($persistColumns) data-v-persist-columns @endif
     @if($persistColumns && $vm->columnOrderEnabled) data-v-persist-order @endif

@@ -26,6 +26,12 @@
         }
     }
 
+    function paramValues(params, key) {
+        return [...params]
+            .filter(([name]) => name === key || name.startsWith(`${key}[`))
+            .map(([, value]) => value);
+    }
+
     function applyColumns(table, columns, orderEnabled) {
         columns.forEach((c, i) => {
             table.querySelectorAll(`[data-v-col="${CSS.escape(c.key)}"]`).forEach((el) => {
@@ -49,7 +55,7 @@
         const storageKey = `verdant.table.state.${key}`;
         const params = new URLSearchParams(window.location.search);
         const managed = ['search', 'sort', 'direction', ...filters.map((f) => f.key)];
-        const hasManaged = managed.some((k) => params.has(k) || params.has(k + '[]'));
+        const hasManaged = managed.some((k) => paramValues(params, k).length);
         const restorable = Object.entries(read(storageKey) ?? {}).filter(([k]) =>
             managed.includes(k),
         );
@@ -74,7 +80,7 @@
         });
         filters.forEach(({ key: k, multiple }) => {
             if (multiple) {
-                const values = params.getAll(k + '[]');
+                const values = paramValues(params, k).filter((v) => v !== '');
                 if (values.length) state[k] = values;
             } else if (params.get(k)) {
                 state[k] = params.get(k);
@@ -117,11 +123,10 @@
         window.verdantTableApplyColumns = applyColumns;
 
         window.verdantTablePersist = (table) => {
-            const key = table?.dataset.vPersist;
-            if (!key) return;
+            const key = table.dataset.vPersist;
 
-            const filters = JSON.parse(table.dataset.vPersistFilters ?? '[]');
-            if (restoreState(key, filters)) {
+            const filters = table.dataset.vPersistFilters;
+            if (filters && restoreState(key, JSON.parse(filters))) {
                 table.style.visibility = 'hidden';
 
                 return;
@@ -131,7 +136,7 @@
                 restoreColumns(
                     table,
                     key,
-                    JSON.parse(table.dataset.vColumns ?? '[]'),
+                    JSON.parse(table.dataset.vColumns),
                     table.hasAttribute('data-v-persist-order'),
                 );
             }
